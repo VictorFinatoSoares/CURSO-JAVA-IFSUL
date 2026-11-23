@@ -1,8 +1,10 @@
 package avaliacoes.segundoSemestre.ProjetoFinal;
 
+import java.util.Scanner;
 import java.io.*;
 
 public class ProjetoFinalBrasileirao {
+    public static final Scanner sc = new Scanner(System.in);
     public static void main(String[] args) {
         String arquivo = "src/avaliacoes/segundoSemestre/ProjetoFinal/classificacao_brasileirao.txt";
         String[][] times = new String[20][10];
@@ -105,6 +107,9 @@ public class ProjetoFinalBrasileirao {
         double mediaGols = calcularMedia(totalGols, quantidadeTimes);
         int timesComSaldoPositivo = contarSaldoPositivo(times, quantidadeTimes);
 
+        System.out.print("Pesquise um time: ");
+        String timePesquisado = sc.nextLine();
+
         System.out.println("=-=-=-=-=-= RELATÓRIO DO BRASILEIRÃO 2026 (34 JOGOS POR TIME) =-=-=-=-=-=-=");
         System.out.printf("Líder: %s (%s pontos)\n", times[lider][colunaNome], times[lider][colunaPontos]);
         System.out.printf("Lanterna: %s (%s pontos)\n", times[lanterna][colunaNome], times[lanterna][colunaPontos]);
@@ -112,5 +117,22 @@ public class ProjetoFinalBrasileirao {
         System.out.printf("Média de gols marcados por time: %.2f\n", mediaGols);
         System.out.printf("Time com mais vitórias: %s (%s vitórias)\n", times[timeComMaisVitorias][colunaNome], times[timeComMaisVitorias][colunaVitorias]);
         System.out.printf("Quantidade de times com saldo de gols positivo: %d de %d\n", timesComSaldoPositivo, quantidadeTimes);
+
+        boolean encontrou = false;
+
+        for (String[] linha : times) {
+            if (linha[1].equalsIgnoreCase(timePesquisado)) {
+                System.out.printf("Dados encontrados sobre o %s:\n", timePesquisado);
+                for (String info : linha) {
+                    System.out.print(info + " ");
+                    encontrou = true;
+                }
+                System.out.println();
+            }
+        }
+
+        if (!encontrou) {
+            System.out.printf("%s não foi encontrado na tabela!\n", timePesquisado);
+        }
     }
 }
