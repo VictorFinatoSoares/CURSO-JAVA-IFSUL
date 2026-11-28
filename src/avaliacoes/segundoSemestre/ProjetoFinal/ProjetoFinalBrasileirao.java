@@ -24,7 +24,6 @@ public class ProjetoFinalBrasileirao {
         try {
             BufferedReader buffer = new BufferedReader(new FileReader(arquivo));
             String linha = buffer.readLine();
-            linha = buffer.readLine();
 
             while (linha != null && quantidadeTimes < times.length) {
                 times[quantidadeTimes] = linha.split(";");
@@ -36,9 +35,8 @@ public class ProjetoFinalBrasileirao {
         } catch (FileNotFoundException e) {
             System.out.printf("%s não existe!\n", arquivo);
         } catch (IOException e) {
-            System.out.printf("Erro de leitura em %s.\n", arquivo);
+            System.out.printf("Erro de leitura em %s!\n", arquivo);
         }
-
         return quantidadeTimes;
     }
 
@@ -64,7 +62,6 @@ public class ProjetoFinalBrasileirao {
                 indiceMaior = i;
             }
         }
-
         return indiceMaior;
     }
 
@@ -76,7 +73,6 @@ public class ProjetoFinalBrasileirao {
                 indiceMenor = i;
             }
         }
-
         return indiceMenor;
     }
 
@@ -89,7 +85,6 @@ public class ProjetoFinalBrasileirao {
                 quantidade++;
             }
         }
-
         return quantidade;
     }
 
@@ -99,11 +94,9 @@ public class ProjetoFinalBrasileirao {
 
         for (int i = 0; i < quantidadeTimes; i++) {
             System.out.printf("[ %s ]: (", times[i][colunaNomes]);
-
             for (int j = 0; j < Integer.parseInt(times[i][colunaGols]); j++) {
                 System.out.print("*");
             }
-
             System.out.println(")");
         }
     }
@@ -143,8 +136,8 @@ public class ProjetoFinalBrasileirao {
         for (int i = 0; i < quantidadeTimes; i++) {
             if (times[i][colunaNome].equalsIgnoreCase(timePesquisado)) {
                 System.out.printf("Dados encontrados sobre o %s:\n", timePesquisado);
-                for (String info : times[i]) {
-                    System.out.print(info + " ");
+                for (int j = 0; j < times[i].length; j++) {
+                    System.out.print(times[i][j] + " ");
                 }
                 System.out.println();
                 encontrou = true;
@@ -156,69 +149,82 @@ public class ProjetoFinalBrasileirao {
         }
     }
 
+    public static void filtrarTimesPorPontos(String[][] times, int quantidadeTimes) {
+        int colunaPosicao = 0;
+        int colunaNome = 1;
+        int colunaPontos = 2;
+
+        System.out.print("Digite a pontuação mínima: ");
+        int pontuacaoMinima = Integer.parseInt(sc.nextLine());
+
+        boolean encontrou = false;
+        System.out.printf("\nTimes com pelo menos %d pontos:\n", pontuacaoMinima);
+
+        for (int i = 0; i < quantidadeTimes; i++) {
+            if (Integer.parseInt(times[i][colunaPontos]) >= pontuacaoMinima) {
+                System.out.printf("%sº - %s: %s pontos\n", times[i][colunaPosicao], times[i][colunaNome], times[i][colunaPontos]);
+                encontrou = true;
+            }
+        }
+
+        if (!encontrou) {
+            System.out.println("Nenhum time atingiu essa pontuação.");
+        }
+    }
+
     public static void executarMenu(String[][] times, int quantidadeTimes) {
         int opcao;
 
-        do {
-            System.out.println("\n===== MENU BRASILEIRÃO 2026 =====");
-            System.out.println("1 - Relatório geral");
-            System.out.println("2 - Gráfico de gols por time");
-            System.out.println("3 - Total de gols marcados");
-            System.out.println("4 - Média de gols por time");
-            System.out.println("5 - Mostrar líder");
-            System.out.println("6 - Mostrar lanterna");
-            System.out.println("7 - Time com mais vitórias");
-            System.out.println("8 - Quantidade de times com saldo positivo");
-            System.out.println("9 - Pesquisar um time");
-            System.out.println("0 - Sair");
+        while (true) {
+            System.out.print("""
+                    \n===== MENU BRASILEIRÃO 2026 =====
+                    [0] Sair
+                    [1] Relatório geral
+                    [2] Gráfico de gols por time
+                    [3] Total de gols marcados
+                    [4] Média de gols por time
+                    [5] Mostrar líder
+                    [6] Mostrar lanterna
+                    [7] Time com mais vitórias
+                    [8] Quantidade de times com saldo positivo
+                    [9] Pesquisar um time
+                    [10] Filtrar times por pontuação mínima
+                    """);
+
             System.out.print("Escolha uma opção: ");
+            opcao = Integer.parseInt(sc.nextLine());
 
-            String entrada = sc.nextLine();
-            try {
-                opcao = Integer.parseInt(entrada);
-            } catch (NumberFormatException e) {
-                opcao = -1;
+            if (opcao == 1) {
+                exibirRelatorio(times, quantidadeTimes);
+            } else if (opcao == 2) {
+                System.out.println("\nGRÁFICO DE GOLS (CADA * REPRESENTA UM GOL)");
+                exibirGraficoGols(times, quantidadeTimes);
+            } else if (opcao == 3) {
+                System.out.printf("Total de gols marcados: %d\n", somarColuna(times, quantidadeTimes, 7));
+            } else if (opcao == 4) {
+                int totalGols = somarColuna(times, quantidadeTimes, 7);
+                System.out.printf("Média de gols por time: %.2f\n", calcularMedia(totalGols, quantidadeTimes));
+            } else if (opcao == 5) {
+                int lider = encontrarMaior(times, quantidadeTimes, 2);
+                System.out.printf("Líder: %s (%s pontos)\n", times[lider][1], times[lider][2]);
+            } else if (opcao == 6) {
+                int lanterna = encontrarMenor(times, quantidadeTimes, 2);
+                System.out.printf("Lanterna: %s (%s pontos)\n", times[lanterna][1], times[lanterna][2]);
+            } else if (opcao == 7) {
+                int maisVitorias = encontrarMaior(times, quantidadeTimes, 4);
+                System.out.printf("Time com mais vitórias: %s (%s vitórias)\n", times[maisVitorias][1], times[maisVitorias][4]);
+            } else if (opcao == 8) {
+                System.out.printf("Times com saldo positivo: %d de %d\n", contarSaldoPositivo(times, quantidadeTimes), quantidadeTimes);
+            } else if (opcao == 9) {
+                pesquisarTime(times, quantidadeTimes);
+            } else if (opcao == 10) {
+                filtrarTimesPorPontos(times, quantidadeTimes);
+            } else if (opcao == 0) {
+                System.out.println("Sistema encerrado.");
+                break;
+            } else {
+                System.out.println("Opção inválida. Digite um número do menu.");
             }
-
-            switch (opcao) {
-                case 1:
-                    exibirRelatorio(times, quantidadeTimes);
-                    break;
-                case 2:
-                    System.out.println("\nGRÁFICO DE GOLS (CADA * REPRESENTA UM GOL)");
-                    exibirGraficoGols(times, quantidadeTimes);
-                    break;
-                case 3:
-                    System.out.printf("Total de gols marcados: %d\n", somarColuna(times, quantidadeTimes, 7));
-                    break;
-                case 4:
-                    int totalGols = somarColuna(times, quantidadeTimes, 7);
-                    System.out.printf("Média de gols por time: %.2f\n", calcularMedia(totalGols, quantidadeTimes));
-                    break;
-                case 5:
-                    int lider = encontrarMaior(times, quantidadeTimes, 2);
-                    System.out.printf("Líder: %s (%s pontos)\n", times[lider][1], times[lider][2]);
-                    break;
-                case 6:
-                    int lanterna = encontrarMenor(times, quantidadeTimes, 2);
-                    System.out.printf("Lanterna: %s (%s pontos)\n", times[lanterna][1], times[lanterna][2]);
-                    break;
-                case 7:
-                    int maisVitorias = encontrarMaior(times, quantidadeTimes, 4);
-                    System.out.printf("Time com mais vitórias: %s (%s vitórias)\n", times[maisVitorias][1], times[maisVitorias][4]);
-                    break;
-                case 8:
-                    System.out.printf("Times com saldo positivo: %d de %d\n", contarSaldoPositivo(times, quantidadeTimes), quantidadeTimes);
-                    break;
-                case 9:
-                    pesquisarTime(times, quantidadeTimes);
-                    break;
-                case 0:
-                    System.out.println("Sistema encerrado.");
-                    break;
-                default:
-                    System.out.println("Opção inválida. Digite um número do menu.");
-            }
-        } while (opcao != 0);
+        }
     }
 }

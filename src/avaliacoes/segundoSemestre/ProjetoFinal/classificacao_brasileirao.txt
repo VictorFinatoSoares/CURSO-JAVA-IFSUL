@@ -1,4 +1,3 @@
-posicao;clube;pontos;partidasJogadas;vitorias;empates;derrotas;golsMarcados;golsTomados;saldoGols
 1;Flamengo;76;34;23;7;4;71;29;42
 2;Palmeiras;73;34;21;10;3;62;23;39
 3;Cruzeiro;60;34;18;6;10;55;48;7
